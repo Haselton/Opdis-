@@ -2,6 +2,10 @@
 
 These commands exercise the trusted-peer prototype. Start in the repository root. You can run the automated tests without a GPU. The hardware experiment requires Ollama and a compatible model on each participating machine.
 
+## Contribute GPU time for music
+
+Use the [Music worker guide](../music-worker/README.md) to verify the local renderer, privately pair a trusted node and set a time and job limit. Then run `node run.mjs music`. This mode pulls approved requests from the HMG music queue. It uses separate settings from the text experiments below.
+
 ## Run the tests
 
 Install Node.js 22 or later. Run the following command from the repository root.

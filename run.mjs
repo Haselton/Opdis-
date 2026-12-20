@@ -3,7 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { runBatch } from './core.mjs';
 import { peerURL, ollamaAdapter } from './ollama.mjs';
 
-try {
+if (process.argv[2] === 'music' && process.argv.length === 3) {
+  const { main } = await import('./music-worker/worker.mjs');
+  await main();
+} else try {
   const [suiteFile, recipeFile, ...rawPeers] = process.argv.slice(2);
   if (!suiteFile || !recipeFile || !rawPeers.length)
     throw new Error('Usage: node run.mjs SUITE.json RECIPE.json PEER_URL [PEER_URL ...]');

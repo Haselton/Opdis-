@@ -16,6 +16,8 @@ OPDIS aims to build the most powerful decentralized superintelligence in the uni
 
 As of November 21, 2026, this is a trusted-worker research prototype. The public coordinator distributes separate prompts and scores proposed instruction changes for human review. Eight core tests passed with simulated inference. A separate Android prototype can send one prompt to a paired PC. A simulated model exercised that request format and a separate streaming server. A real phone conversation with a physical model worker is still a milestone.
 
+On December 20, 2026, an initial [free music queue](music-worker/README.md) exercised part of OPD-012 within a single trusted pool. Node.js 24.24.0 passed 20 worker and adapter tests with simulated inference. A local browser, WordPress 7.2 and MariaDB 11.8.9 delivered synthetic audio from the worker to a downloadable project. Tests also covered revoked access, cancellation and lease recovery. No physical GPU render has been verified. Cross-coordinator sharing and OPD-001 remain open.
+
 ### Next milestones
 
 The next app milestone is a streamed answer followed by a second question that remembers the first turn. The compute milestone is a measured run on two physical GPUs and recovery when one leaves. Persistent mission memory, owner-controlled participation and verified repairs would let work continue across machines. The research milestone is a retained improvement that beats starting over on unfamiliar tasks at equal compute.
