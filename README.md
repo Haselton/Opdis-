@@ -30,6 +30,8 @@ The ambition is that repeated improvements might compound exponentially and lead
 
 ## What works today?
 
+An optional [NOCA Lite browser worker](noca/README.md) checks the public HMG app catalog and Google Play listing titles. It runs on a dedicated operator sandbox, saves local reports and keeps desktop control separate from GPU contributors. The linked VM test remains open.
+
 One coordinator assigns independent questions to trusted machines running the same model through Ollama. It can ask one worker to propose a better instruction, compare both instructions on the same cases kept apart from training, and flag improvements and regressions for human review. Eight automated tests passed. In a separate run, two simulated workers both received tasks and returned answers the coordinator could score.
 
 The next hardware milestone is a measured run on two physical GPUs. The installable volunteer client, persistent missions, autonomous repair and a free public service are proposed work. Volunteers would keep control of their machines and set limits on donated time. When demand exceeds supply, communities would need public rules for which missions receive time. [Experiment protocols](EXPERIMENTS.md) · [Engineering tasks](PROJECT_PROGRESS.md)
