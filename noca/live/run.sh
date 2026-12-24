@@ -10,6 +10,12 @@ secrets=$(mktemp -d /dev/shm/opdis.XXXXXXXX)
 cleanup() {
   if [[ -n "${controller_pid:-}" ]]; then kill "$controller_pid" 2>/dev/null || true; fi
   if [[ -n "${chrome_pid:-}" ]]; then kill "$chrome_pid" 2>/dev/null || true; fi
+  for pid in "${controller_pid:-}" "${chrome_pid:-}"; do
+    [[ -n "$pid" ]] || continue
+    for i in {1..20}; do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
+    kill -KILL "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+  done
   rm -rf -- "$secrets" "$temp"
 }
 trap cleanup EXIT
@@ -47,8 +53,10 @@ if [[ ! -s "$temp/profile/DevToolsActivePort" ]]; then echo 'Fresh Chrome profil
 port=$(head -n 1 "$temp/profile/DevToolsActivePort")
 [[ "$port" =~ ^[0-9]+$ ]]
 export BROWSER_CDP_URL="http://127.0.0.1:$port"
+curl --max-time 3 -fsS "$BROWSER_CDP_URL/json/version" > /dev/null
+echo 'Chrome debugging endpoint ready on loopback.'
 export BROWSER_HEADLESS=true BROWSER_DISABLE_SECURITY=false BROWSER_BYPASS_CSP=false
-export ANONYMIZED_TELEMETRY=false BROWSER_USE_CLOUD_SYNC=false
+export ANONYMIZED_TELEMETRY=false BROWSER_USE_CLOUD_SYNC=false BROWSER_USE_DISABLE_EXTENSIONS=true
 export NOCA_BROWSER_ROOT="$temp/noca-browser" BROWSER_USER_DATA_DIR="$temp/profile"
 export NOCA_SERVICE_AUTH_PUBLIC_DOCS=false NOCA_SERVICE_AUTH_TOKEN_FILE="$secrets/token"
 export NOCA_SERVICE_TLS_CERT_FILE="$secrets/cert.pem" NOCA_SERVICE_TLS_KEY_FILE="$secrets/key.pem"

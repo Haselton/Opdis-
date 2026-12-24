@@ -46,6 +46,13 @@ async function invoke(args) {
   if (command === 'lite-request') {
     const route = flags[flags.indexOf('--path') + 1];
     console.log('NOCA browser service ' + route + ' HTTP ' + result.status_code);
+    if (result.status_code >= 500 && typeof result.body?.detail === 'string') {
+      // This controller may wrap a browser exception as HTTP 500. Retain
+      // exception classes and library method names only. No page text or paths.
+      const details = result.body.detail;
+      const labels = details.match(/\b(?:[a-zA-Z]{2,28}(?:Error|Exception|Timeout|Event|Watchdog)|net::ERR_[A-Z_]+|CDP|[Tt]imeout|[Tt]imed out|[Cc]onnection refused|[Nn]ot connected|[Nn]ot found|[Nn]o active [a-z]+|[Mm]issing [a-z]+|[Hh]as no attribute '[a-z_]+')\b/g) || [];
+      console.error('Browser diagnostics: ' + ([...new Set(labels)].slice(0, 8).join(', ') || 'unclassified'));
+    }
     if (route === '/session/cleanup') closed = result.status_code === 200;
     if (route === '/state/get_current_state' && result.status_code === 200 &&
         result.body?.result?.url === catalogURL) {
