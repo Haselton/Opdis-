@@ -6,7 +6,15 @@ An operator can open the public [HMG app catalog](https://haseltonmediagroup.com
 
 From the repository root with Node.js 22 or later, run `node --test noca/worker.test.mjs`. These tests simulate the CLI. Run `node --test test.mjs` to include the coordinator tests.
 
-## Set up a dedicated target
+## Run the live check on a fresh VM
+
+The [OPDIS live NOCA check](../.github/workflows/noca-live.yml) starts a standard Ubuntu 24.04 GitHub-hosted VM for a single integration test. Each run installs the pinned standalone NVIDIA Lite agent and browser controller in separate environments. Chrome starts with a clean profile. Only the authenticated browser service runs, with a temporary TLS certificate and a private token. It listens on the VM's loopback interface.
+
+The OPDIS inspection opens the public catalog using NOCA. A second observer checks the same tab's navigation status, document title, heading and count of Play links. It never loads a second copy of the page. OPDIS verifies the capture, writes the report on the runner and checks session cleanup. The workflow retains aggregate checks in the job log. It discards screenshots, raw logs, credentials and the profile with the VM. This check does not visit individual Play listings or expose a public browser service.
+
+The workflow runs on changes to the live check on the integration branch. To repeat an eligible run, open it in GitHub Actions and select **Re-run all jobs**. Once this workflow reaches the default branch, use **Actions → OPDIS live NOCA check → Run workflow**. There is no schedule. The same test can run on a disposable Ubuntu VM with Chrome, Node.js 22, Git, OpenSSL and Python 3.12 with venv by running `bash noca/live/run.sh` at the repository root.
+
+## Set up a dedicated OpenShell target
 
 1. Use a trusted operator host. Follow [NVIDIA's setup guide](https://github.com/NVIDIA/NOCA/blob/v0.0.2/hosted_docs/docs/quickstart/index.mdx) to install the [v0.0.2 release](https://github.com/NVIDIA/NOCA/releases/tag/v0.0.2), configure local credentials and start the OpenShell gateway. Skip model routing for Lite. Use matching signed controller and agent versions.
 2. Create a fresh, disposable Ubuntu desktop with a clean automation profile. Keep personal accounts, private networks, mounted secrets and volunteer desktops out of reach. Restrict outbound access on the VM. The browser can load redirects and subresources before OPDIS sees the final URL. Review [NVIDIA's browser settings](https://github.com/NVIDIA/NOCA/blob/v0.0.2/controllers/docs/browser.md) before opening public sites. The default controller configuration relaxes some browser protections.
@@ -60,7 +68,9 @@ The [OPD-016 experiment](https://github.com/Haselton/Opdis-/issues/3) targets [N
 
 On December 24, 2026, an additional offline test exercised the v0.0.2 Python Lite engine with Chromium 138, synthetic catalog and listing pages, a simulated Go CLI and a loopback browser service. The harness substituted HTTPX for HTTPX2 and stubbed unused model imports. A sample listing produced an observed title, a simulated 404 produced a review capture, and a rendered 403 stopped the next navigation. These checks did not exercise a real OpenShell sandbox, NVIDIA's installed browser controller or public websites.
 
-For a live verification, check the routes, run the inspection and compare the saved capture with the target. Run the three-link audit, compare the report with the listings and verify that `noca task session status opdis-lite` shows a terminal state. Record counts and software versions only. Keep identifiers, screenshots, private paths and logs out of GitHub.
+The [live catalog check](https://github.com/Haselton/Opdis-/actions/runs/51685617489) passed on December 24, 2026 at [ab4de61](https://github.com/Haselton/Opdis-/commit/ab4de617576dd8e3d203b2264c11152cfed9d102). The command was `bash noca/live/run.sh` on Ubuntu 24.04 with Node.js 22.23.5, Chrome 158 and NVIDIA NOCA v0.0.2. Chrome reported HTTP 200. The observer confirmed the HMG document title and Free Android apps heading and counted 49 Play detail links. OPDIS decoded a 1920 × 1080 browser capture and confirmed browser cleanup and a successful Lite session. The controller's own title field did not contain the expected HMG title, so the test verifies the document title directly in the open tab. Treat controller-only title checks as provisional.
+
+To verify the separate OpenShell setup, check the routes, run the inspection and compare the saved capture with the target. Run the three-link audit, compare the report with the listings and verify that `noca task session status opdis-lite` shows a terminal state. Record counts and software versions only. Keep identifiers, screenshots, private paths and raw logs out of GitHub.
 
 ## Optional contributor tools for a separate NOCA agent
 
