@@ -75,10 +75,21 @@ try {
   const { report, directory } = await runJob({ task: 'inspect', sandbox }, {
     root: join(temp, 'results'), invoke, signal: AbortSignal.timeout(150_000)
   });
-  if (!closed || !ended || report.incomplete || !report.catalog.image ||
-      !evidence?.catalog || evidence.links < 1 || !Number.isInteger(evidence.links) ||
-      !/Haselton Media Group/i.test(report.catalog.title))
-    throw new JobError('Could not confirm HMG content, browser capture and session cleanup.');
+  // Some NOCA builds return the hostname as the title (NVIDIA/NOCA#115).
+  // Check the live document independently. Keep the original report intact.
+  const checks = {
+    documentTitle: evidence?.titleMatches === true,
+    catalogHeading: evidence?.catalog === true,
+    playLinks: Number.isInteger(evidence?.links) && evidence.links > 0,
+    nocaCapture: Boolean(report.catalog.image),
+    reportComplete: !report.incomplete,
+    browserClosed: closed,
+    liteSessionEnded: ended
+  };
+  console.log('Live checks: ' + JSON.stringify(checks));
+  console.log('NOCA title field: ' + (/Haselton Media Group/i.test(report.catalog.title) ? 'HMG title' :
+    report.catalog.title === 'haseltonmediagroup.com' ? 'hostname' : 'other'));
+  if (Object.values(checks).includes(false)) throw new JobError('One or more live checks failed.');
   const { stdout } = await run(process.env.OPDIS_BROWSER_PY, ['-c',
     'from PIL import Image; import sys; im=Image.open(sys.argv[1]); im.load(); print(*im.size)',
     join(directory, report.catalog.image)], options);

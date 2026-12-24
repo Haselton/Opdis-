@@ -14,4 +14,5 @@ with sync_playwright() as playwright:
     status = page.evaluate("performance.getEntriesByType('navigation')[0]?.responseStatus")
     heading = page.get_by_role("heading", name="Free Android apps", exact=True)
     links = page.locator('a[href^="https://play.google.com/store/apps/details?id="]')
-    print(json.dumps({"status": status, "catalog": heading.count() > 0, "links": links.count()}))
+    print(json.dumps({"status": status, "catalog": heading.count() > 0, "links": links.count(),
+                      "titleMatches": "Haselton Media Group" in page.title()}))
