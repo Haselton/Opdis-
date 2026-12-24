@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import test from 'node:test';
+import './noca/worker.test.mjs';
 import assert from 'node:assert/strict';
 import { runBatch } from './core.mjs';
 import { compare, propose } from './evolution.mjs';

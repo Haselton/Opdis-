@@ -14,6 +14,10 @@ Install Node.js 22 or later. Run the following command from the repository root.
 
 The prototype uses Node's standard library. The tests inject simulated inference responses. Live runs use local Ollama installations with a model installed on each host. Model licenses apply separately.
 
+## Check public app listings with NOCA Lite
+
+Follow the [dedicated sandbox setup and permission checks](../noca/README.md). Once the sandbox is linked, run `node run.mjs noca check opdis-lite` and then `node run.mjs noca inspect opdis-lite`. Text and music peers need no changes. Run `node --test noca/worker.test.mjs` for only the synthetic browser tests.
+
 ## Run a GPU experiment
 
 1. Have each participating operator run Ollama on a GPU machine under their control. Use an explicit model tag available on every peer. Verify that GPU acceleration works on each host.
