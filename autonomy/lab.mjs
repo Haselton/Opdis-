@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Fixed entry point. Input is JSON data, never a path, expression or import.
 import { runTool, validateCases, validateTool, verifyTool } from './tool.mjs';
+import { fitText, runTextTool, validateTextCases, verifyTextTool } from './text.mjs';
 
 function fit(rows) {
   const sorted = validateCases(rows).toSorted((a, b) => a.input - b.input);
@@ -11,6 +12,8 @@ function fit(rows) {
 }
 
 function check(candidate, rows) {
+  if (candidate.text)
+    return validateTextCases(rows).every(({ input, expected }) => runTextTool(candidate, input) === expected);
   return validateCases(rows).every(({ input, expected }) =>
     Math.abs(runTool(candidate, input) - expected) <= Math.abs(expected) * 8 * Number.EPSILON);
 }
@@ -18,9 +21,13 @@ function check(candidate, rows) {
 function compute({ job, data }) {
   switch (job) {
     case 'fit': return fit(data);
+    case 'fit-text': return fitText(data);
     case 'check': return check(data.candidate, data.rows);
-    case 'verify': return verifyTool(data.base, data.candidate, data.suites);
-    case 'apply': return runTool(data.tool, data.input);
+    case 'verify': {
+      const verify = data.base.text ? verifyTextTool : verifyTool;
+      return verify(data.base, data.candidate, data.suites);
+    }
+    case 'apply': return (data.tool.text ? runTextTool : runTool)(data.tool, data.input);
     default: throw new Error('Unknown job.');
   }
 }

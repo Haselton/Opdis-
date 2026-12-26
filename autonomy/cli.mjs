@@ -5,7 +5,7 @@ import { initialize, status, review, control, dispatch, run } from './mission.mj
 
 const usage = 'Usage: node run.mjs autonomy COMMAND ID [ARGUMENT]\n' +
   'init ID CONFIG.json | status | resume | step | run | stop | review | history | discard\n' +
-  'approve ID REVIEW_ID | reject ID REVIEW_ID | apply ID NUMBER | submit ID TOOL.json | rollback ID';
+  'approve ID REVIEW_ID | reject ID REVIEW_ID | apply ID INPUT | submit ID TOOL.json | rollback ID';
 
 function readConfig(path) {
   try {
@@ -41,9 +41,8 @@ export async function main(args) {
       case 'step': result = await dispatch(store, owner.signal); break;
       case 'run': result = await run(store, owner.signal); break;
       case 'apply':
-        if (!arg.trim() || !Number.isFinite(Number(arg)) || Math.abs(Number(arg)) > 1e12)
-          throw new Error('Supply a bounded number.');
-        result = await dispatch(store, owner.signal, Number(arg));
+        if (!arg.trim()) throw new Error('Supply a nonblank tool input.');
+        result = await dispatch(store, owner.signal, store.read().config.base.text ? arg : Number(arg));
         break;
       case 'submit': result = control(store, command, readConfig(arg)); break;
       default: result = control(store, command, arg);

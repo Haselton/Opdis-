@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const lab = fileURLToPath(new URL('./lab.mjs', import.meta.url));
+const text = fileURLToPath(new URL('./text.mjs', import.meta.url));
 const tool = fileURLToPath(new URL('./tool.mjs', import.meta.url));
 
 // A separate, short-lived interpreter with a closed instruction set. No model-written JS.
@@ -13,7 +14,7 @@ export function isolate(job, data, signal) {
   return new Promise((resolve, reject) => {
     const fail = () => reject(new Error('Restricted tool evaluation failed.'));
     const child = execFile(process.execPath, [
-      '--permission', '--allow-fs-read=' + lab, '--allow-fs-read=' + tool,
+      '--permission', '--allow-fs-read=' + lab, '--allow-fs-read=' + tool, '--allow-fs-read=' + text,
       '--disallow-code-generation-from-strings', '--max-old-space-size=32', lab
     ], { env: {}, timeout: 3000, maxBuffer: 32768, signal, killSignal: 'SIGKILL' }, (error, out) => {
       if (error || signal.aborted) return fail();

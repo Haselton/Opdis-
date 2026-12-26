@@ -10,7 +10,7 @@ function dataField(value, field) {
   return descriptor?.enumerable && Object.hasOwn(descriptor, 'value');
 }
 
-function record(value, fields) {
+export function record(value, fields) {
   if (!value || typeof value !== 'object' || types.isProxy(value) ||
       Object.getPrototypeOf(value) !== Object.prototype ||
       Reflect.ownKeys(value).length !== fields.length ||
@@ -18,7 +18,7 @@ function record(value, fields) {
     throw new Error('Expected a plain record with only ' + fields.join(', ') + '.');
 }
 
-function list(rows, limit) {
+export function list(rows, limit) {
   if (types.isProxy(rows) || !Array.isArray(rows) || Object.getPrototypeOf(rows) !== Array.prototype ||
       !rows.length || rows.length > limit || Reflect.ownKeys(rows).length !== rows.length + 1)
     throw new Error('Expected a dense array of 1 to ' + limit + ' items.');
@@ -91,14 +91,11 @@ export function runTool(tool, input) {
   return evaluate(validateTool(tool).steps, input);
 }
 
-function score(base, candidate, cases) {
+function score(base, candidate, cases, passes) {
   const baselineFailures = [], candidateFailures = [];
   let gains = 0, regressions = 0;
   cases.forEach(({ input, expected }, index) => {
-    // Allow a small floating-point rounding error. A zero target requires exact zero.
-    const tolerance = Math.abs(expected) * (8 * Number.EPSILON);
-    const passes = tool => Math.abs(evaluate(tool.steps, input) - expected) <= tolerance;
-    const before = passes(base), after = passes(candidate);
+    const before = passes(base, input, expected), after = passes(candidate, input, expected);
     if (!before) baselineFailures.push(index + 1);
     if (!after) candidateFailures.push(index + 1);
     if (!before && after) gains++;
@@ -120,17 +117,26 @@ export function verifyTool(base, candidate, data) {
     const a = base.steps[i], b = candidate.steps[i];
     if (a?.op !== b?.op || a?.value !== b?.value) changedSteps.push(i + 1);
   }
+  // Allow a small floating-point rounding error. A zero target requires exact zero.
+  const passes = (tool, input, expected) =>
+    Math.abs(evaluate(tool.steps, input) - expected) <= Math.abs(expected) * (8 * Number.EPSILON);
+  return verificationReport(base, candidate, data, passes, changedSteps,
+    base.steps.length === candidate.steps.length);
+}
+
+// Both closed tool families use this same gate after validating the programs and splits.
+export function verificationReport(base, candidate, data, passes, changedSteps, sameLength = true) {
   const results = {};
   let gains = 0, regressions = 0;
   for (const name of suites) {
-    const result = score(base, candidate, data[name]);
+    const result = score(base, candidate, data[name], passes);
     results[name] = result;
     gains += result.gains;
     regressions += result.regressions;
   }
   const eligible = results.review.gains + results.final.gains > 0 && regressions === 0 &&
     suites.every(name => results[name].candidatePassed === results[name].total);
-  const repairedStep = eligible && changedSteps.length === 1 && base.steps.length === candidate.steps.length
+  const repairedStep = eligible && changedSteps.length === 1 && sameLength
     ? changedSteps[0] : null;
   return { eligible, gains, regressions, changedSteps, repairedStep, suites: results };
 }

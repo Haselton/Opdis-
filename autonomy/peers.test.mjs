@@ -106,3 +106,56 @@ test('repeated operations over the owner budget are refused before review', asyn
   await assert.rejects(collaborate(peers, briefing), /step limit/);
   assert.ok(requests.every(r => r.role === 0));
 });
+
+const extractionTask = {
+  objective: 'Extract the four-character bin label.', sources: ['Each label starts after bin and a space.'],
+  train: [{ input: 'Bin a123 shelf 4', expected: 'a123' }, { input: 'Find BIN b892.', expected: 'b892' }],
+  base: { text: { after: 'bin ', take: 3 } }
+};
+
+test('text proposals use a separate constrained schema and preserve literal spaces for review', async t => {
+  const fix = { text: { after: 'bin ', take: 4 } };
+  const { peers, requests } = await pair(t, ({ path, role, reply }) => {
+    if (path === '/api/generate' && !role) reply.response = JSON.stringify(fix);
+  });
+  const mission = { ...extractionTask, final: ['private'], review: ['private'] };
+  assert.deepEqual(await collaborate(peers, mission), { candidate: fix, endorse: true });
+  const calls = requests.filter(r => r.path === '/api/generate').map(r => r.body);
+  assert.deepEqual(calls.map(r => JSON.parse(r.prompt)), [extractionTask, { ...extractionTask, candidate: fix }]);
+  assert.deepEqual(calls.map(r => r.format.required), [['text'], ['endorse']]);
+  const rule = calls[0].format.properties.text;
+  assert.deepEqual(rule.required, ['after', 'take']);
+  assert.equal(rule.additionalProperties, false);
+  assert.equal(rule.properties.after.maxLength, 40);
+  assert.equal(rule.properties.take.maximum, 64);
+  assert.ok(calls.every(r => r.system.includes('case-insensitive literal')));
+});
+
+test('peer cannot switch tool types or include a command inside a text rule', async t => {
+  for (const [task, result] of [[extractionTask, candidate], [briefing, extractionTask.base],
+    [extractionTask, { text: { after: 'bin ', take: 4, approve: true } }],
+    [extractionTask, { text: { after: 'bin ', take: 65 } }]]) {
+    const { peers, requests } = await pair(t, ({ path, reply }) => {
+      if (path === '/api/generate') reply.response = JSON.stringify(result);
+    });
+    await assert.rejects(collaborate(peers, task), /invalid data/);
+    assert.ok(requests.every(r => !r.role));
+  }
+});
+
+test('escaped briefing size and mismatched examples are checked before peer contact', async t => {
+  const { peers, requests } = await pair(t);
+  const sources = Array(4).fill('"'.repeat(4096));
+  await assert.rejects(collaborate(peers, { ...extractionTask, sources }), /32 KiB/);
+  await assert.rejects(collaborate(peers, { ...extractionTask, train: briefing.train }));
+  assert.equal(requests.length, 0);
+});
+
+test('a revoked lease blocks the very next request even between cancellation polls', async t => {
+  let checks = 0;
+  const { peers, requests } = await pair(t);
+  await assert.rejects(collaborate(peers, briefing, undefined, () => {
+    if (++checks === 3) throw new Error('revoked');
+  }));
+  assert.deepEqual(requests.map(r => r.path), ['/api/status', '/api/tags']);
+});
