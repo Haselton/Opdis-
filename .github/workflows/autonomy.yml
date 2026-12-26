@@ -1,0 +1,38 @@
+name: Autonomy
+on:
+  pull_request:
+    paths: ['autonomy/**', 'run.mjs', 'ollama.mjs', '.github/workflows/autonomy.yml']
+  push:
+    branches: [main, feature/autonomy-initiative]
+    paths: ['autonomy/**', 'run.mjs', 'ollama.mjs', '.github/workflows/autonomy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test test.mjs music-worker/*.test.mjs autonomy/*.test.mjs
+  cpu-integration:
+    if: >-
+      github.event.repository.private == false &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.ref == 'refs/heads/feature/autonomy-initiative' &&
+        contains(github.event.head_commit.message, '[test local models]')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash autonomy/smoke-local.sh
