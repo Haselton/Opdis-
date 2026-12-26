@@ -58,7 +58,8 @@ async function checkPin(peer, signal) {
 
 const record = properties => ({ type: 'object', properties, required: Object.keys(properties),
   additionalProperties: false });
-const proposalFormat = record({ steps: { type: 'array', minItems: 1, maxItems: 16,
+// Limit model repairs to the owner's original operation budget.
+const proposalFormat = maxItems => record({ steps: { type: 'array', minItems: 1, maxItems,
   items: record({ op: { type: 'string', enum: ['add', 'subtract', 'multiply', 'divide'] },
     value: { type: 'number' } }) } });
 const reviewFormat = record({ endorse: { type: 'boolean' } });
@@ -96,9 +97,10 @@ export async function collaborate(peers, { objective, sources, train, base }, si
   try {
     const candidate = await generate(author, data,
       'Find a simple numeric conversion matching every training pair. Return a JSON object with steps, ' +
-      'an array of 1 to 16 operations with op add, subtract, multiply or divide and finite numeric value.',
-      proposalFormat, 256, stop);
+      'at most ' + data.base.steps.length + ' operations with op add, subtract, multiply or divide and finite numeric value.',
+      proposalFormat(data.base.steps.length), 256, stop);
     validateTool(candidate);
+    if (candidate.steps.length > data.base.steps.length) throw new PeerError('Proposal exceeds step limit.');
     const review = await generate(reviewer, { ...data, candidate },
       'Independently check the candidate against the objective, evidence and every training pair. ' +
       'Return exactly {"endorse":true} for agreement or {"endorse":false} otherwise.',

@@ -3,7 +3,8 @@
 import { runTool, validateCases, validateTool, verifyTool } from './tool.mjs';
 
 function fit(rows) {
-  const [a, b] = validateCases(rows);
+  const sorted = validateCases(rows).toSorted((a, b) => a.input - b.input);
+  const a = sorted[0], b = sorted.at(-1);
   const scale = (b.expected - a.expected) / (b.input - a.input);
   const offset = a.expected - a.input * scale;
   return validateTool({ steps: [{ op: 'multiply', value: scale }, { op: 'add', value: offset }] });

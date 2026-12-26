@@ -6,6 +6,14 @@ import { peerURL, ollamaAdapter } from './ollama.mjs';
 if (process.argv[2] === 'music' && process.argv.length === 3) {
   const { main } = await import('./music-worker/worker.mjs');
   await main();
+} else if (process.argv[2] === 'autonomy') {
+  try {
+    const { main } = await import('./autonomy/cli.mjs');
+    await main(process.argv.slice(3));
+  } catch (error) {
+    console.error(error.code ? 'Cannot open or update this private mission. Check the ID and permissions.' : error.message);
+    process.exitCode = 1;
+  }
 } else try {
   const [suiteFile, recipeFile, ...rawPeers] = process.argv.slice(2);
   if (!suiteFile || !recipeFile || !rawPeers.length)

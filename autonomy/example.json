@@ -1,0 +1,14 @@
+{
+  "objective": "Repair the Celsius to Fahrenheit tool. Preserve the input precision.",
+  "budget": { "steps": 6, "timeoutMs": 15000 },
+  "sources": [
+    { "id": "scale", "text": "{\"observations\":[{\"input\":0,\"expected\":32},{\"input\":100,\"expected\":212}]}" }
+  ],
+  "peers": [],
+  "base": { "steps": [{"op":"multiply","value":1.8},{"op":"add","value":31}] },
+  "suites": {
+    "train": [{"input":10,"expected":50},{"input":-10,"expected":14}],
+    "review": [{"input":20,"expected":68},{"input":-40,"expected":-40}],
+    "final": [{"input":37,"expected":98.6},{"input":15,"expected":59}]
+  }
+}

@@ -32,6 +32,7 @@ test('author and reviewer exchange only task data and a validated candidate, ser
   const calls = requests.filter(r => r.path === '/api/generate');
   assert.deepEqual(calls.map(r => r.role), [0, 1]);
   assert.deepEqual(calls.map(r => JSON.parse(r.body.prompt)), [briefing, { ...briefing, candidate }]);
+  assert.equal(calls[0].body.format.properties.steps.maxItems, 1);
   assert.deepEqual(calls.map(r => r.body.format.required), [['steps'], ['endorse']]);
   assert.deepEqual(calls.map(r => r.body.options.num_predict), [256, 32]);
   assert.ok(calls.every(r => !r.body.stream && r.body.keep_alive === 0 && !r.body.tools &&
@@ -95,4 +96,13 @@ test('owner cancellation interrupts a partial reply and prevents subsequent disp
   await assert.rejects(collaborate(peers, briefing, owner.signal), { name: 'AbortError', message: 'Collaboration cancelled.' });
   await assert.rejects(collaborate(peers, briefing, owner.signal), { name: 'AbortError' });
   assert.equal(requests.length, 3);
+});
+
+test('repeated operations over the owner budget are refused before review', async t => {
+  const { peers, requests } = await pair(t, ({ path, reply }) => {
+    if (path === '/api/generate')
+      reply.response = JSON.stringify({ steps: Array(16).fill({ op: 'multiply', value: 2 }) });
+  });
+  await assert.rejects(collaborate(peers, briefing), /step limit/);
+  assert.ok(requests.every(r => r.role === 0));
 });

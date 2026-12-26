@@ -34,7 +34,7 @@ start_peer() {
     "$work/bin/ollama" serve >/dev/null 2>&1 &
   local pid=$!
   servers+=("$pid")
-  curl -q -fsS --noproxy '*' --retry 20 --retry-connrefused --retry-delay 1 \
+  curl -q -fs --noproxy '*' --retry 20 --retry-connrefused --retry-delay 1 \
     --max-time 2 "http://127.0.0.1:$port/api/status" | jq -e '.cloud.disabled == true' >/dev/null
   kill -0 "$pid"
 }
@@ -50,7 +50,7 @@ curl -q -fsS --noproxy '*' --max-time 180 http://127.0.0.1:11441/api/pull \
   -H 'Content-Type: application/json' -d "{\"model\":\"$model\",\"stream\":false}" |
   jq -e '.status == "success"' >/dev/null
 digest=$(model_digest 11441)
-[[ $digest =~ ^a8b0c5157701[0-9a-f]{52}$ ]]
+[[ $digest == a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67 ]]
 mkdir "$work/11442"
 cp -a "$work/11441/models" "$work/11442/models"
 start_peer 11442
