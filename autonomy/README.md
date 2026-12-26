@@ -2,6 +2,8 @@
 
 This opt-in command lets a local operator run a short research mission, inspect a proposed tool and decide whether to keep it. It uses Node.js 24 on Linux or a comparable POSIX system, with no package installation, paid service, cloud account or GPU required. Run commands from the same private checkout. The operator owns the OS account and trusts the coordinator and any configured model servers.
 
+[Connect an MCP agent](AGENT-INTEGRATION.md) for public checks or a single authorized local mission.
+
 ## Repair a converter offline
 
 The [first fixture](example.json) contains a Celsius conversion that adds 31 instead of 32. Start with a fresh mission ID. Initialization saves the plan with dispatch disabled.

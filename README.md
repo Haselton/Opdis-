@@ -8,6 +8,10 @@ The Open Distribution Intelligence System is an open-source research project. Th
 
 [Read the white paper](docs/OPDIS-White-Paper.pdf) · [See the project tracker](PROJECT_PROGRESS.md) · [Run the prototype](docs/RUNNING.md)
 
+## Connect an agent
+
+[Check an example tool](https://opdis-contribute.haseltonmediagroup.chatgpt.site/#autonomy) or [connect one local mission](autonomy/AGENT-INTEGRATION.md). The public checks use synthetic cases. Local work requires an owner-selected mission and budget.
+
 ## Start with your coding assistant
 
 > Give me the OPDIS project briefing. What works today, what still needs proof, and what is one small change I can make with my coding assistant and no GPU? Show me how to tell when it works.
