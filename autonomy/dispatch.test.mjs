@@ -123,3 +123,28 @@ test('deadline closes a stalled reply and pauses work until an explicit resume',
   assert.deepEqual(calls().map(r => r.role), [0, 0, 1]);
   assert.equal(owner.read().history.filter(e => e.action === 'learn').length, 1);
 });
+
+test('a terminated coordinator leaves a charged lease requiring owner recovery',
+  { timeout: 15000 }, async t => {
+    const { spawn } = await import('node:child_process');
+    const { once } = await import('node:events');
+    const { fileURLToPath } = await import('node:url');
+    const hold = Promise.withResolvers();
+    const { owner, worker, signal } = await mission(t, { holds: [hold] });
+    await dispatch(worker, signal);
+    const child = spawn(process.execPath, [fileURLToPath(new URL('../run.mjs', import.meta.url)),
+      'autonomy', 'step', 'example'], { stdio: 'ignore' });
+    t.after(() => { if (!child.signalCode && child.exitCode === null) child.kill('SIGKILL'); });
+    const ended = once(child, 'exit');
+    await Promise.race([hold.promise, ended.then(() => { throw new Error('Coordinator stopped early.'); })]);
+    assert.equal(owner.read().remaining, 4);
+    assert.ok(child.kill('SIGKILL'));
+    await ended;
+    await assert.rejects(dispatch(owner, signal), /reserved/);
+    control(owner, 'stop');
+    control(owner, 'resume');
+    const result = await run(owner, signal);
+    assert.equal(result.phase, 'review');
+    assert.equal(result.remaining, 2);
+    assert.equal(owner.read().history.filter(e => e.action === 'learn').length, 1);
+  });

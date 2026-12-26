@@ -4,7 +4,7 @@ import { openMission } from './store.mjs';
 import { initialize, status, review, control, dispatch, run } from './mission.mjs';
 
 const usage = 'Usage: node run.mjs autonomy COMMAND ID [ARGUMENT]\n' +
-  'init ID CONFIG.json | status | resume | step | run | stop | review | history | discard\n' +
+  'init ID CONFIG.json | plan | status | resume | step | run | stop | review | history | discard\n' +
   'approve ID REVIEW_ID | reject ID REVIEW_ID | apply ID INPUT | submit ID TOOL.json | rollback ID';
 
 function readConfig(path) {
@@ -20,7 +20,7 @@ export async function main(args) {
   if (args.length === 1 && command === '--help') return console.log(usage);
   const expects = ['init', 'approve', 'reject', 'apply', 'submit'].includes(command);
   if (args.length !== (expects ? 3 : 2) ||
-      (!expects && !['status', 'resume', 'step', 'run', 'stop', 'review', 'history', 'discard', 'rollback'].includes(command)))
+      (!expects && !['plan', 'status', 'resume', 'step', 'run', 'stop', 'review', 'history', 'discard', 'rollback'].includes(command)))
     throw new Error(usage);
   const store = openMission(id, command === 'init' ? initialize(readConfig(arg)) : undefined);
   const owner = new AbortController();
@@ -36,6 +36,12 @@ export async function main(args) {
     switch (command) {
       case 'init':
       case 'status': result = status(store.read()); break;
+      case 'plan': {
+        // Private owner view of the immutable scope. Never include the answer keys.
+        const { objective, budget, sources, peers, base } = store.read().config;
+        result = { objective, budget, sources, peers, base };
+        break;
+      }
       case 'review': result = review(store.read()); break;
       case 'history': result = store.read().history; break;
       case 'step': result = await dispatch(store, owner.signal); break;

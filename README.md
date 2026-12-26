@@ -32,12 +32,14 @@ The ambition is that repeated improvements might compound exponentially and lead
 
 One coordinator assigns independent questions to trusted machines running the same model through Ollama. It can ask one worker to propose a better instruction, compare both instructions on the same cases kept apart from training, and flag improvements and regressions for human review. Eight automated tests passed. In a separate run, two simulated workers both received tasks and returned answers the coordinator could score.
 
-The next hardware milestone is a measured run on two physical GPUs. The installable volunteer client, persistent missions, autonomous repair and a free public service are proposed work. Volunteers would keep control of their machines and set limits on donated time. When demand exceeds supply, communities would need public rules for which missions receive time. [Experiment protocols](EXPERIMENTS.md) · [Engineering tasks](PROJECT_PROGRESS.md)
+The [OPDIS Autonomy Initiative](autonomy/README.md) adds local, restartable missions. Try a converter or a text-label task offline with Node.js 24. Two optional local models can propose and review a tool. Independent checks and explicit owner approval control which version becomes active.
+
+The next hardware milestone is a measured run on two physical GPUs. An installable volunteer client, cross-machine continuity and a free public service remain proposed work. Volunteers would keep control of their machines and set limits on donated time. When demand exceeds supply, communities would need public rules for which missions receive time. [Experiment protocols](EXPERIMENTS.md) · [Engineering tasks](PROJECT_PROGRESS.md)
 
 ## Help build it
 
 - **With a GPU**, help measure the same workload on two physical machines and on each machine alone under OPD-001. [Hardware setup](docs/RUNNING.md)
 - **With a phone or coding assistant**, contribute four checkable test cases under OPD-011. [Contributor instructions](CONTRIBUTING.md#bring-your-own-assistant)
-- **With distributed systems experience**, help a mission survive the loss of its coordinator under OPD-013, or build a test that verifies and rolls back a proposed repair under OPD-014. [Tasks and acceptance criteria](PROJECT_PROGRESS.md)
+- **With distributed systems experience**, help a mission survive the loss of its coordinator under OPD-013, or review the local repair and rollback evidence under OPD-014. [Tasks and acceptance criteria](PROJECT_PROGRESS.md)
 
 Contributors can use a pseudonym. [Guidance for coding assistants](AGENTS.md) · [Share OPDIS](docs/SHARE.md) · [White paper source](docs/OPDIS-White-Paper.md) · [MIT License](LICENSE)

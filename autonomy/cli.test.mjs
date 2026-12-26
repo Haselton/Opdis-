@@ -17,7 +17,7 @@ function setup(t, example = config) {
   const save = (name, data) => writeFileSync(join(cwd, name), JSON.stringify(data));
   save('mission.json', example);
   function call(command, arg, status = 0, id = 'mission') {
-    const result = spawnSync(process.execPath, [cli, 'autonomy', command, id, ...arg === undefined ? [] : [arg]],
+    const result = spawnSync(process.execPath, [cli, 'autonomy', command, id, ...(arg === undefined ? [] : [arg])],
       { cwd, encoding: 'utf8', timeout: 10000 });
     assert.equal(result.status, status, result.stderr + result.stdout);
     return status === 1 ? result.stderr : JSON.parse(result.stdout);
@@ -26,9 +26,12 @@ function setup(t, example = config) {
 }
 
 test('OPD-013 resumes across processes with evidence, budget and completed stages intact', t => {
-  const { call, cwd } = setup(t);
+  const { call, cwd, save } = setup(t);
   const start = call('init', 'mission.json');
   assert.equal(start.paused, true);
+  const { suites, ...scope } = config;
+  save('mission.json', { changed: true });
+  assert.deepEqual(call('plan'), scope);
   assert.match(call('run', undefined, 1), /stopped/);
   assert.equal(statSync(join(cwd, 'results/autonomy/mission.sqlite')).mode & 0o777, 0o600);
   call('resume');
