@@ -4,7 +4,7 @@ import { openMission } from './store.mjs';
 import { initialize, status, review, control, dispatch, run } from './mission.mjs';
 
 const usage = 'Usage: node run.mjs autonomy COMMAND ID [ARGUMENT]\n' +
-  'init ID CONFIG.json | plan | status | resume | step | run | stop | review | history | discard\n' +
+  'init ID CONFIG.json | agent ID | plan | status | resume | step | run | stop | review | history | discard\n' +
   'approve ID REVIEW_ID | reject ID REVIEW_ID | apply ID INPUT | submit ID TOOL.json | rollback ID';
 
 function readConfig(path) {
@@ -18,6 +18,10 @@ function readConfig(path) {
 export async function main(args) {
   const [command, id, arg] = args;
   if (args.length === 1 && command === '--help') return console.log(usage);
+  if (args.length === 2 && command === 'agent') {
+    const { serve } = await import('./agent.mjs');
+    return serve(id);
+  }
   const expects = ['init', 'approve', 'reject', 'apply', 'submit'].includes(command);
   if (args.length !== (expects ? 3 : 2) ||
       (!expects && !['plan', 'status', 'resume', 'step', 'run', 'stop', 'review', 'history', 'discard', 'rollback'].includes(command)))
