@@ -1,0 +1,23 @@
+{
+  "objective": "Extract the four-character bin label from a warehouse note.",
+  "budget": { "steps": 8, "timeoutMs": 15000 },
+  "sources": [
+    { "id": "labels", "text": "{\"observations\":[{\"input\":\"Ship from bin K-02 this morning\",\"expected\":\"K-02\"},{\"input\":\"Look in bin A-54 today\",\"expected\":\"A-54\"}]}" }
+  ],
+  "peers": [],
+  "base": { "text": { "after": "shelf ", "take": 4 } },
+  "suites": {
+    "train": [
+      { "input": "Batch 2 in bin R-02 or shelf X-21.", "expected": "R-02" },
+      { "input": "Bin P-32, loading bay 8.", "expected": "P-32" }
+    ],
+    "review": [
+      { "input": "Draw from bin T-71 before opening.", "expected": "T-71" },
+      { "input": "Shelf U-02 / bin V-76 / case 12", "expected": "V-76" }
+    ],
+    "final": [
+      { "input": "BIN N-82 was emptied.", "expected": "N-82" },
+      { "input": "Read bin label from bin H-19, zone 3.", "expected": "H-19" }
+    ]
+  }
+}
